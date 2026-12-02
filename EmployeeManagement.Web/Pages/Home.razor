@@ -1,0 +1,107 @@
+﻿@page "/"
+@using EmployeeManagement.Web.Services
+@inject IEmployeeService EmployeeService
+@inject IDepartmentService DepartmentService
+
+<PageTitle>Dashboard</PageTitle>
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-eyebrow">Employee Management</span>
+        <h1>Manage your team with confidence</h1>
+        <p>Add new employees, search your directory and keep every record up to date from one clean dashboard.</p>
+        <div class="hero-actions">
+            <a href="/EmployeeList" class="btn btn-light px-4">View employees</a>
+            <a href="/addemployee" class="btn btn-outline-light px-4">Add employee</a>
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z" />
+        </svg>
+    </div>
+</section>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-warning mt-4">@error</div>
+}
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-icon bg-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+            </svg>
+        </span>
+        <div>
+            <span class="stat-value">@employeeCount</span>
+            <span class="stat-label">Employees</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon bg-purple">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3Zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3Zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3Zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3Z" />
+            </svg>
+        </span>
+        <div>
+            <span class="stat-value">@departmentCount</span>
+            <span class="stat-label">Departments</span>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon @(apiStatus == "Online" ? "bg-green" : "bg-red")">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14Zm3.354-9.354a.5.5 0 0 0-.708-.708L7.5 8.086 6.354 6.94a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3.5-3.5Z" />
+            </svg>
+        </span>
+        <div>
+            <span class="stat-value">@apiStatus</span>
+            <span class="stat-label">API status</span>
+        </div>
+    </div>
+</div>
+
+<div class="feature-grid">
+    <a href="/EmployeeList" class="feature-card">
+        <h2>Employee directory</h2>
+        <p>Search, filter and open detailed profiles for everyone in the company.</p>
+        <span class="feature-link">Open directory →</span>
+    </a>
+
+    <a href="/addemployee" class="feature-card">
+        <h2>Add an employee</h2>
+        <p>Register a new team member with department, contact details and photo.</p>
+        <span class="feature-link">Create record →</span>
+    </a>
+
+    <a href="/EmployeeList" class="feature-card">
+        <h2>Quick search</h2>
+        <p>Find someone instantly by first name, last name or gender.</p>
+        <span class="feature-link">Search now →</span>
+    </a>
+</div>
+
+@code {
+    private int? employeeCount;
+    private int? departmentCount;
+    private string apiStatus = "Offline";
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            employeeCount = (await EmployeeService.GetEmployees()).Count();
+            departmentCount = (await DepartmentService.GetDepartments()).Count();
+            apiStatus = "Online";
+        }
+        catch (Exception ex)
+        {
+            error = "Unable to load dashboard statistics: " + ex.Message;
+        }
+    }
+}

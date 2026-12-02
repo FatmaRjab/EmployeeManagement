@@ -1,0 +1,119 @@
+@using EmployeeManagement.Models
+
+<EditForm Model="Employee" OnValidSubmit="OnSubmit" class="employee-form">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="alert alert-danger" />
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="photo-panel">
+                <div class="photo-preview">
+                    @if (!string.IsNullOrEmpty(Employee.PhotoPath))
+                    {
+                        <img src="@($"images/{Employee.PhotoPath}")" alt="Employee photo" />
+                    }
+                    else
+                    {
+                        <div class="photo-placeholder">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                                <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z" />
+                            </svg>
+                        </div>
+                    }
+                </div>
+
+                <label class="form-label">Photo</label>
+                <InputSelect class="form-select" @bind-Value="Employee.PhotoPath">
+                    <option value="">-- No photo --</option>
+                    @foreach (var photo in PhotoOptions)
+                    {
+                        <option value="@photo">@photo</option>
+                    }
+                </InputSelect>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    <InputText class="form-control" placeholder="First name"
+                               @bind-Value="Employee.FirstName" />
+                    <ValidationMessage For="@(() => Employee.FirstName)" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    <InputText class="form-control" placeholder="Last name"
+                               @bind-Value="Employee.LastName" />
+                    <ValidationMessage For="@(() => Employee.LastName)" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <InputText class="form-control" placeholder="name@example.com"
+                               @bind-Value="Employee.Email" />
+                    <ValidationMessage For="@(() => Employee.Email)" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Date of Birth</label>
+                    <InputDate class="form-control" @bind-Value="Employee.DateOfBrith" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Gender</label>
+                    <InputSelect class="form-select" @bind-Value="Employee.Gender">
+                        @foreach (var gender in Enum.GetValues<Gender>())
+                        {
+                            <option value="@gender">@gender</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Department</label>
+                    <InputSelect class="form-select" @bind-Value="Employee.DepartmentId">
+                        <option value="0">-- Select a department --</option>
+                        @foreach (var department in Departments)
+                        {
+                            <option value="@department.DepartmentId">@department.DepartmentName</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => Employee.DepartmentId)" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary px-4">@SubmitText</button>
+        <a href="@CancelUrl" class="btn btn-outline-secondary px-4">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    private static readonly string[] PhotoOptions =
+    {
+        "employeeH2.jpg",
+        "employeeH4.jpg",
+        "employeF1.jpg",
+        "employeF3.jpg"
+    };
+
+    [Parameter]
+    public Employee Employee { get; set; } = new();
+
+    [Parameter]
+    public List<Department> Departments { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+
+    [Parameter]
+    public string SubmitText { get; set; } = "Save";
+
+    [Parameter]
+    public string CancelUrl { get; set; } = "/EmployeeList";
+}

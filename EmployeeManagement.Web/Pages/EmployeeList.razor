@@ -1,0 +1,113 @@
+﻿@page "/EmployeeList"
+@inherits EmployeeListBase
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Employees</h1>
+        <p class="page-subtitle">Browse, search and manage your team members.</p>
+    </div>
+    <a href="/addemployee" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2z" />
+        </svg>
+        Add Employee
+    </a>
+</div>
+
+<form class="search-bar" @onsubmit="Search" @onsubmit:preventDefault>
+    <div class="search-field">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" />
+        </svg>
+        <input type="search" class="form-control" placeholder="Search by first or last name..."
+               @bind="SearchName" @bind:event="oninput" />
+    </div>
+
+    <select class="form-select gender-filter" @bind="GenderFilter">
+        <option value="all">All genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+    <button type="button" class="btn btn-outline-secondary" @onclick="Reset">Reset</button>
+</form>
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@if (IsLoading && Employees == null)
+{
+    <div class="panel text-center text-muted py-5">Loading employees...</div>
+}
+else if (Employees == null)
+{
+    <div class="panel text-center text-muted py-5">No data available.</div>
+}
+else if (!Employees.Any())
+{
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7Zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.784 6A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216ZM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+        </svg>
+        <h2>No employees found</h2>
+        <p>@(HasFilters ? "Try adjusting your search filters." : "Start by adding your first employee.")</p>
+        @if (HasFilters)
+        {
+            <button class="btn btn-outline-secondary" @onclick="Reset">Clear filters</button>
+        }
+        else
+        {
+            <a href="/addemployee" class="btn btn-primary">Add Employee</a>
+        }
+    </div>
+}
+else
+{
+    <div class="list-toolbar">
+        <span>@Employees.Count() employee(s)</span>
+        @if (HasFilters)
+        {
+            <span class="filter-note">Filtered results</span>
+        }
+    </div>
+
+    <div class="employee-grid">
+        @foreach (var employee in Employees)
+        {
+            <article class="employee-card">
+                <div class="employee-card-media">
+                    @if (!string.IsNullOrEmpty(employee.PhotoPath))
+                    {
+                        <img src="@($"images/{employee.PhotoPath}")" alt="@($"{employee.FirstName} {employee.LastName}")" />
+                    }
+                    else
+                    {
+                        <div class="employee-avatar">
+                            @Initials(employee)
+                        </div>
+                    }
+                    <span class="gender-badge @employee.Gender.ToString().ToLower()">@employee.Gender</span>
+                </div>
+
+                <div class="employee-card-body">
+                    <h2>@employee.FirstName @employee.LastName</h2>
+                    <p class="employee-email">@employee.Email</p>
+                    <div class="employee-meta">
+                        <span class="dept-pill">@(employee.Department?.DepartmentName ?? "No department")</span>
+                        <span class="employee-id">#@employee.EmployeeId</span>
+                    </div>
+                </div>
+
+                <div class="employee-card-actions">
+                    <a href="@($"EmployeeDetails/{employee.EmployeeId}")" class="btn btn-sm btn-outline-primary">View</a>
+                    <a href="@($"editemployee/{employee.EmployeeId}")" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    <a href="@($"deleteemployee/{employee.EmployeeId}")" class="btn btn-sm btn-outline-danger">Delete</a>
+                </div>
+            </article>
+        }
+    </div>
+}

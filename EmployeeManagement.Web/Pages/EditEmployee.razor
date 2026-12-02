@@ -1,0 +1,44 @@
+﻿@page "/editemployee/{id}"
+@inherits EditEmployeeBase
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Edit Employee</h1>
+        <p class="page-subtitle">Update the details of this team member.</p>
+    </div>
+    <a href="/EmployeeList" class="btn btn-outline-secondary">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z" />
+        </svg>
+        Back to list
+    </a>
+</div>
+
+@if (!string.IsNullOrEmpty(ErrorMessage) && Employee == null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else if (Employee == null)
+{
+    <div class="panel text-center text-muted py-5">Loading employee...</div>
+}
+else
+{
+    @if (!string.IsNullOrEmpty(ErrorMessage))
+    {
+        <div class="alert alert-danger">@ErrorMessage</div>
+    }
+
+    <div class="panel">
+        @if (IsSaving)
+        {
+            <div class="alert alert-info mb-3">Saving changes...</div>
+        }
+
+        <EmployeeForm Employee="Employee"
+                      Departments="Departments"
+                      OnSubmit="HandleValidSubmit"
+                      SubmitText="Save changes"
+                      CancelUrl="/EmployeeList" />
+    </div>
+}
